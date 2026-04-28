@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Sound Test</title>
+  <style>
+    body { font-family: sans-serif; padding: 32px; background: #FFF8F0; }
+    h2 { color: #5C3D1E; }
+    button {
+      display: block; margin: 10px 0; padding: 12px 24px;
+      font-size: 16px; border-radius: 12px; border: 2px solid #E8A84E;
+      background: #FFF3DC; cursor: pointer; min-width: 240px;
+    }
+    button:active { background: #E8A84E; color: white; }
+  </style>
+</head>
+<body>
+  <h2>🔊 Bondhu Sound Test</h2>
+  <p style="color:#888;font-size:13px">Click each button to hear the sound in isolation.</p>
+
+  <button onclick="playWhimper()">🐾 playWhimper (synthesized whimper)</button>
+  <button onclick="playBark()">🐾 playBark (soft meow)</button>
+  <button onclick="playExcitedBark()">🐾 playExcitedBark (double meow)</button>
+  <button onclick="playWelcome()">🎵 playWelcome (intro jingle)</button>
+  <button onclick="playLetsGo()">🎵 playLetsGo (fanfare)</button>
+  <button onclick="playPet()">🎵 playPet (bell)</button>
+  <button onclick="playEat()">🎵 playEat (munch)</button>
+  <button onclick="playProgress()">🎵 playProgress (ding)</button>
+  <button onclick="playNap()">🎵 playNap (lullaby)</button>
+  <button onclick="playSad()">🎵 playSad (descending)</button>
+  <button onclick="playDance()">🎵 playDance (jingle)</button>
+  <button onclick="playFetch()">🎵 playFetch (whoosh)</button>
+  <button onclick="playPickup()">🎵 playPickup (lift)</button>
+  <button onclick="playClick()">🎵 playClick (tick)</button>
+  <button onclick="playReward()">🎵 playReward (fanfare)</button>
+  <button onclick="playBellyRub()">🎵 playBellyRub (wobble)</button>
+
+<script>
+let _ctx = null;
+function getCtx() {
+  if (!_ctx) _ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_ctx.state === 'suspended') _ctx.resume();
+  return _ctx;
+}
+function tone(freq, offsetSec, dur, type = 'sine', vol = 0.22) {
+  const c = getCtx();
+  const t = c.currentTime + offsetSec;
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(0, t);
+  gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain); gain.connect(c.destination);
+  osc.start(t); osc.stop(t + dur + 0.05);
+}
+function _meow(startTime, vol = 0.18) {
+  const c = getCtx();
+  const t = startTime;
+  const osc1 = c.createOscillator();
+  const osc2 = c.createOscillator();
+  const g1 = c.createGain();
+  const g2 = c.createGain();
+  osc1.type = 'sine';
+  osc2.type = 'triangle';
+  osc1.frequency.setValueAtTime(760, t);
+  osc1.frequency.linearRampToValueAtTime(1080, t + 0.12);
+  osc1.frequency.exponentialRampToValueAtTime(610, t + 0.45);
+  osc2.frequency.setValueAtTime(760, t);
+  osc2.frequency.linearRampToValueAtTime(1080, t + 0.12);
+  osc2.frequency.exponentialRampToValueAtTime(610, t + 0.45);
+  g1.gain.setValueAtTime(0, t);
+  g1.gain.linearRampToValueAtTime(vol, t + 0.06);
+  g1.gain.setValueAtTime(vol, t + 0.25);
+  g1.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+  g2.gain.setValueAtTime(0, t);
+  g2.gain.linearRampToValueAtTime(vol * 0.45, t + 0.06);
+  g2.gain.setValueAtTime(vol * 0.45, t + 0.25);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+  const bpf = c.createBiquadFilter();
+  bpf.type = 'bandpass';
+  bpf.frequency.setValueAtTime(900, t);
+  bpf.frequency.linearRampToValueAtTime(1200, t + 0.12);
+  bpf.frequency.exponentialRampToValueAtTime(700, t + 0.45);
+  bpf.Q.value = 2.2;
+  osc1.connect(g1); g1.connect(bpf);
+  osc2.connect(g2); g2.connect(bpf);
+  bpf.connect(c.destination);
+  osc1.start(t); osc1.stop(t + 0.55);
+  osc2.start(t); osc2.stop(t + 0.55);
+}
+function playBark()        { const c = getCtx(); _meow(c.currentTime); }
+function playExcitedBark() { const c = getCtx(); _meow(c.currentTime, 0.17); _meow(c.currentTime + 0.58, 0.20); }
+function playWhimper() {
+  const c = getCtx(); const t = c.currentTime;
+  [0, 6].forEach((detune) => {
+    const osc = c.createOscillator(); const gain = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(580 + detune, t);
+    osc.frequency.setValueAtTime(660 + detune, t + 0.07);
+    osc.frequency.exponentialRampToValueAtTime(390 + detune, t + 0.46);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.10, t + 0.05);
+    gain.gain.setValueAtTime(0.10, t + 0.36);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+    osc.connect(gain); gain.connect(c.destination);
+    osc.start(t); osc.stop(t + 0.56);
+  });
+}
+function playWelcome() { [392,523,659,784,1047].forEach((f,i) => tone(f, i*0.11, 0.22,'sine',0.20)); }
+function playLetsGo()  { [523,659,784,1047,784,1047,1319].forEach((f,i) => tone(f, i*0.08, 0.14,'sine',0.22)); }
+function playEat()     { tone(523,0,0.09,'sine',0.2); tone(659,0.10,0.09,'sine',0.22); tone(784,0.20,0.12,'sine',0.24); tone(1047,0.28,0.10,'sine',0.18); }
+function playPet()     { tone(880,0,0.28,'sine',0.18); tone(1109,0.06,0.22,'sine',0.12); }
+function playBellyRub(){ tone(440,0,0.08,'sine',0.15); tone(523,0.10,0.08,'sine',0.20); tone(440,0.20,0.08,'sine',0.15); tone(659,0.30,0.14,'sine',0.22); }
+function playProgress(){ tone(1047,0,0.14,'sine',0.20); tone(1319,0.13,0.22,'sine',0.18); }
+function playReward()  { tone(523,0,0.12,'sine',0.25); tone(659,0.14,0.12,'sine',0.25); tone(784,0.28,0.12,'sine',0.25); tone(1047,0.42,0.38,'sine',0.28); }
+function playNap()     { tone(440,0,0.24,'sine',0.13); tone(330,0.30,0.24,'sine',0.10); tone(220,0.58,0.35,'sine',0.08); }
+function playDance()   { [523,659,784,659,784,1047].forEach((f,i) => tone(f,i*0.09,0.09,'sine',0.18)); }
+function playFetch()   {
+  const c = getCtx(); const t = c.currentTime;
+  const osc = c.createOscillator(); const gain = c.createGain();
+  osc.type = 'sine'; osc.frequency.setValueAtTime(180,t); osc.frequency.exponentialRampToValueAtTime(900,t+0.3);
+  gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(0.2,t+0.04); gain.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+  osc.connect(gain); gain.connect(c.destination); osc.start(t); osc.stop(t+0.4);
+}
+function playPickup()  { tone(660,0,0.07,'sine',0.15); tone(880,0.08,0.07,'sine',0.18); }
+function playSad()     { tone(330,0,0.26,'sine',0.12); tone(262,0.30,0.32,'sine',0.10); }
+function playClick()   { tone(1100,0,0.05,'sine',0.13); }
+</script>
+</body>
+</html>

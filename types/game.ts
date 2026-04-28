@@ -28,6 +28,8 @@ export interface DayRecord {
   treats: TreatEntry[];
 }
 
+export type DogAccessory = "none" | "heart-collar" | "bow-tie" | "sunglasses" | "crown";
+
 export interface GameState {
   totalTreatsGiven: number;
   currentStreak: number;
@@ -38,6 +40,7 @@ export interface GameState {
   unlockedOutfits: string[];
   totalDaysPlayed: number;
   hasSeenWelcome: boolean;
+  hasSeenHalfwayLetter?: boolean;
 }
 
 export const BONDHU = {

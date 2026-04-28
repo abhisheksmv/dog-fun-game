@@ -51,6 +51,55 @@ function tone(
   osc.stop(t + dur + 0.05);
 }
 
+// Synthesized soft cat meow — pitched vowel contour through a bandpass filter
+function _meow(startTime: number, vol = 0.18) {
+  const c = getCtx();
+  if (!c) return;
+  const t = startTime;
+
+  // Sine + triangle blend for a warm, breathy tone
+  const osc1 = c.createOscillator();
+  const osc2 = c.createOscillator();
+  const g1 = c.createGain();
+  const g2 = c.createGain();
+  osc1.type = "sine";
+  osc2.type = "triangle";
+
+  // Pitch: rise then fall — "mee-ow" contour
+  osc1.frequency.setValueAtTime(760, t);
+  osc1.frequency.linearRampToValueAtTime(1080, t + 0.12);
+  osc1.frequency.exponentialRampToValueAtTime(610, t + 0.45);
+  osc2.frequency.setValueAtTime(760, t);
+  osc2.frequency.linearRampToValueAtTime(1080, t + 0.12);
+  osc2.frequency.exponentialRampToValueAtTime(610, t + 0.45);
+
+  // Amplitude envelope: soft attack, sustain, tail
+  g1.gain.setValueAtTime(0, t);
+  g1.gain.linearRampToValueAtTime(vol, t + 0.06);
+  g1.gain.setValueAtTime(vol, t + 0.25);
+  g1.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+
+  g2.gain.setValueAtTime(0, t);
+  g2.gain.linearRampToValueAtTime(vol * 0.45, t + 0.06);
+  g2.gain.setValueAtTime(vol * 0.45, t + 0.25);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.50);
+
+  // Bandpass filter shapes the vowel formant
+  const bpf = c.createBiquadFilter();
+  bpf.type = "bandpass";
+  bpf.frequency.setValueAtTime(900, t);
+  bpf.frequency.linearRampToValueAtTime(1200, t + 0.12);
+  bpf.frequency.exponentialRampToValueAtTime(700, t + 0.45);
+  bpf.Q.value = 2.2;
+
+  osc1.connect(g1); g1.connect(bpf);
+  osc2.connect(g2); g2.connect(bpf);
+  bpf.connect(c.destination);
+
+  osc1.start(t); osc1.stop(t + 0.55);
+  osc2.start(t); osc2.stop(t + 0.55);
+}
+
 // Ascending happy munch — 4 quick notes
 export function playEat() {
   tone(523,  0,    0.09, "sine", 0.2);
@@ -135,4 +184,62 @@ export function playSad() {
 // Tiny soft click for UI buttons
 export function playClick() {
   tone(1100, 0, 0.05, "sine", 0.13);
+}
+
+// Single soft cat meow
+export function playBark() {
+  const c = getCtx();
+  if (!c) return;
+  _meow(c.currentTime);
+}
+
+// Two quick excited meows
+export function playExcitedBark() {
+  const c = getCtx();
+  if (!c) return;
+  _meow(c.currentTime, 0.17);
+  _meow(c.currentTime + 0.58, 0.20);
+}
+
+// Puppy whimper — two detuned sine oscillators
+export function playWhimper() {
+  const c = getCtx();
+  if (!c) return;
+  const t = c.currentTime;
+  [0, 6].forEach((detune) => {
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(580 + detune, t);
+    osc.frequency.setValueAtTime(660 + detune, t + 0.07);
+    osc.frequency.exponentialRampToValueAtTime(390 + detune, t + 0.46);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.10, t + 0.05);
+    gain.gain.setValueAtTime(0.10, t + 0.36);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + 0.56);
+  });
+}
+
+// Opening jingle — cheerful ascending arpeggio for intro sequence
+export function playWelcome() {
+  [392, 523, 659, 784, 1047].forEach((f, i) => {
+    tone(f, i * 0.11, 0.22, "sine", 0.20);
+  });
+}
+
+// Subtle chime for intro step transitions
+export function playIntroStep() {
+  tone(880, 0,    0.13, "sine", 0.14);
+  tone(1109, 0.11, 0.16, "sine", 0.10);
+}
+
+// Triumphant let's-go fanfare for intro completion
+export function playLetsGo() {
+  [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
+    tone(f, i * 0.08, 0.14, "sine", 0.22);
+  });
 }

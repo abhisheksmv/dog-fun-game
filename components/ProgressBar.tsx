@@ -58,19 +58,19 @@ export default function ProgressBar({ total }: ProgressBarProps) {
         </motion.span>
       </div>
 
-      {/* Encouraging text — no numbers */}
+      {/* Countdown text */}
       <motion.p
-        key={isDone ? "done" : isAlmostThere ? "close" : "going"}
+        key={isDone ? "done" : isAlmostThere ? "close" : total}
         initial={{ opacity: 0, y: -4 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center text-[11px] font-bold mt-1"
+        className="text-center text-xs font-bold mt-1"
         style={{ color: isDone ? "#E86868" : isAlmostThere ? "#E8906A" : "#C8A080" }}
       >
         {isDone
           ? "surprise unlocked!! 🎁✨"
           : isAlmostThere
-          ? "so close... the surprise is almost here!! 🌟"
-          : "keep feeding Bondhu... something special is waiting 🐾🎁"}
+          ? `just ${GAME_CONFIG.REWARD_THRESHOLD - total} more treat${GAME_CONFIG.REWARD_THRESHOLD - total === 1 ? "" : "s"}!! 🌟`
+          : `${GAME_CONFIG.REWARD_THRESHOLD - total} more treats until your surprise 🎁`}
       </motion.p>
     </div>
   );

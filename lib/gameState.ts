@@ -20,6 +20,7 @@ export function getInitialState(): GameState {
     unlockedOutfits: [],
     totalDaysPlayed: 0,
     hasSeenWelcome: false,
+    hasSeenHalfwayLetter: false,
   };
 }
 
@@ -102,6 +103,12 @@ export async function feedDog(
 
 export async function markWelcomeSeen(state: GameState): Promise<GameState> {
   const newState = { ...state, hasSeenWelcome: true };
+  await saveGameState(newState);
+  return newState;
+}
+
+export async function markHalfwayLetterSeen(state: GameState): Promise<GameState> {
+  const newState = { ...state, hasSeenHalfwayLetter: true };
   await saveGameState(newState);
   return newState;
 }

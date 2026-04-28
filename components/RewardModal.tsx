@@ -81,7 +81,7 @@ export default function RewardModal({
               <p className="text-sm text-[#A07850] mt-2 leading-relaxed">
                 you showed up every single day and fed me with so much love 🐾
                 <br />
-                ask your special someone for it 💛
+                💛 just wait a few moment for it 💛
               </p>
             </motion.div>
 

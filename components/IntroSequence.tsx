@@ -5,6 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import DogSVG from "./DogSVG";
 import { BONDHU } from "@/types/game";
 import { DogMood } from "@/types/game";
+import {
+  playWelcome, playBark, playExcitedBark, playWhimper, playLetsGo,
+} from "@/lib/sounds";
 
 interface IntroSequenceProps {
   onComplete: () => void;
@@ -22,15 +25,25 @@ export default function IntroSequence({ onComplete }: IntroSequenceProps) {
   const [showButton, setShowButton] = useState(false);
   const [dogVisible, setDogVisible] = useState(false);
 
-  // Dog slides in after a brief pause
+  // Dog slides in after a brief pause — play welcome jingle + bark when visible
   useEffect(() => {
-    const t = setTimeout(() => setDogVisible(true), 300);
+    const t = setTimeout(() => {
+      setDogVisible(true);
+      playWelcome();
+      setTimeout(() => playBark(), 600);
+    }, 300);
     return () => clearTimeout(t);
   }, []);
 
-  // Auto-advance steps
+  // Auto-advance steps + contextual dog voice (no repeated chime)
   useEffect(() => {
     if (!dogVisible) return;
+
+    // Dog voices per step — no chime, just the dog
+    if (step === 1) setTimeout(() => playBark(),         220); // happy intro
+    if (step === 2) setTimeout(() => playWhimper(),      280); // sad/lonely
+    if (step === 3) setTimeout(() => playExcitedBark(),  350); // surprise!
+
     if (step >= STEPS.length - 1) {
       const t = setTimeout(() => setShowButton(true), 2200);
       return () => clearTimeout(t);
@@ -41,6 +54,7 @@ export default function IntroSequence({ onComplete }: IntroSequenceProps) {
 
   function advance() {
     if (showButton) {
+      playLetsGo();
       onComplete();
       return;
     }
@@ -145,7 +159,7 @@ export default function IntroSequence({ onComplete }: IntroSequenceProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ type: "spring", damping: 15, stiffness: 220 }}
-            onClick={(e) => { e.stopPropagation(); onComplete(); }}
+            onClick={(e) => { e.stopPropagation(); playLetsGo(); onComplete(); }}
             className="
               px-8 py-4 rounded-3xl
               bg-gradient-to-br from-[#E8A84E] to-[#D47828]

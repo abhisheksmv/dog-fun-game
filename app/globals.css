@@ -14,6 +14,10 @@ html, body {
   user-select: none;
 }
 
+/* Safe-area inset utilities — required when viewport-fit=cover is set */
+.pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
 /* Tail origin transforms */
 .tail-wag {
   transform-origin: 10px 5px;

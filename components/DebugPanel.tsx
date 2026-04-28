@@ -15,13 +15,14 @@ interface DebugPanelProps {
   onSeasonOverride: (s: Season | null) => void;
   onShowIntro: () => void;
   onShowReward: () => void;
+  onShowLoveLetter: () => void;
 }
 
 export default function DebugPanel({
   state, onStateChange,
   timeOverride, seasonOverride,
   onTimeOverride, onSeasonOverride,
-  onShowIntro, onShowReward,
+  onShowIntro, onShowReward, onShowLoveLetter,
 }: DebugPanelProps) {
   const [open, setOpen] = useState(false);
 
@@ -85,10 +86,12 @@ export default function DebugPanel({
                 rewardUnlocked: true,
                 rewardUnlockedDate: today,
               })} color="yellow" />
-              <Btn label="Half-way" onClick={() => apply({
-                totalTreatsGiven: Math.floor(GAME_CONFIG.REWARD_THRESHOLD / 2),
+              <Btn label="Half-way (resets letter flag)" onClick={() => apply({
+                totalTreatsGiven: Math.ceil(GAME_CONFIG.REWARD_THRESHOLD / 2),
                 rewardUnlocked: false,
+                hasSeenHalfwayLetter: false,
               })} />
+              <Btn label="Show love letter 💌" onClick={onShowLoveLetter} color="pink" />
               <Btn label="Almost there (90%)" onClick={() => apply({
                 totalTreatsGiven: Math.floor(GAME_CONFIG.REWARD_THRESHOLD * 0.9),
                 rewardUnlocked: false,

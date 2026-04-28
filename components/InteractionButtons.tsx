@@ -36,7 +36,7 @@ export default function InteractionButtons({
           disabled={disabled}
           className="
             flex flex-col items-center justify-center
-            w-[68px] h-[60px] rounded-2xl border-2 shadow-sm
+            w-[68px] h-[52px] rounded-2xl border-2 shadow-sm
             transition-opacity select-none
           "
           style={{

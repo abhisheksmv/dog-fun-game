@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import clsx from "clsx";
-import { DogMood } from "@/types/game";
+import { DogMood, DogAccessory } from "@/types/game";
 
 interface DogSVGProps {
   bodyColor: string;
@@ -10,7 +10,8 @@ interface DogSVGProps {
   noseColor: string;
   mood: DogMood;
   hasPartyOutfit?: boolean;
-  isBeingFed?: boolean;  // treat is hovering over dog during drag
+  accessory?: DogAccessory;
+  isBeingFed?: boolean;
   size?: number;
   onPet?: () => void;
   onBellyRub?: () => void;
@@ -202,9 +203,9 @@ function NappingDog({ bodyColor, accentColor, noseColor }: {
 }
 
 // ─── Sitting pose (all non-napping moods) ─────────────────────────────────────
-function SittingDog({ bodyColor, accentColor, noseColor, mood, hasPartyOutfit, tailClass, isBeingFed }: {
+function SittingDog({ bodyColor, accentColor, noseColor, mood, hasPartyOutfit, accessory, tailClass, isBeingFed }: {
   bodyColor: string; accentColor: string; noseColor: string;
-  mood: DogMood; hasPartyOutfit: boolean; tailClass: string; isBeingFed: boolean;
+  mood: DogMood; hasPartyOutfit: boolean; accessory: DogAccessory; tailClass: string; isBeingFed: boolean;
 }) {
   const snoutColor = lighten(bodyColor, 22);
   const showTongue = ["happy", "eating", "belly", "dancing"].includes(mood);
@@ -291,6 +292,61 @@ function SittingDog({ bodyColor, accentColor, noseColor, mood, hasPartyOutfit, t
           <path d="M80,56 L112,56" stroke="#FF6B8A" strokeWidth="4" />
         </g>
       )}
+
+      {/* ── Daily accessories ─────────────────────────────────────────── */}
+
+      {/* Heart collar — day 2 */}
+      {accessory === "heart-collar" && (
+        <g>
+          <rect x="63" y="130" width="66" height="12" rx="6" fill="#C4304A" />
+          <rect x="65" y="131" width="62" height="9" rx="4.5" fill="#E84060" />
+          <circle cx="80"  cy="136" r="2.5" fill="#FFB0C0" />
+          <circle cx="112" cy="136" r="2.5" fill="#FFB0C0" />
+          <text x="96" y="153" textAnchor="middle" fontSize="13" fill="#E84060">♥</text>
+        </g>
+      )}
+
+      {/* Bow tie — day 3 */}
+      {accessory === "bow-tie" && (
+        <g>
+          <path d="M64,125 L64,140 L88,132 Z" fill="#FF6B8A" />
+          <path d="M128,125 L128,140 L104,132 Z" fill="#FF6B8A" />
+          <ellipse cx="96" cy="132" rx="8" ry="9" fill="#E8405A" />
+          <ellipse cx="93" cy="129" rx="3" ry="2" fill="white" opacity="0.3" />
+          <circle cx="73"  cy="130" r="2" fill="white" opacity="0.35" />
+          <circle cx="119" cy="130" r="2" fill="white" opacity="0.35" />
+        </g>
+      )}
+
+      {/* Sunglasses — day 4 */}
+      {accessory === "sunglasses" && (
+        <g>
+          <rect x="54"  y="70" width="38" height="24" rx="10" fill="#1A1540" opacity="0.88" />
+          <rect x="100" y="70" width="38" height="24" rx="10" fill="#1A1540" opacity="0.88" />
+          <rect x="92"  y="78" width="8"  height="5"  rx="2.5" fill="#2D265A" />
+          <line x1="54"  y1="81" x2="34"  y2="78" stroke="#2D265A" strokeWidth="4" strokeLinecap="round" />
+          <line x1="138" y1="81" x2="158" y2="78" stroke="#2D265A" strokeWidth="4" strokeLinecap="round" />
+          <ellipse cx="65"  cy="76" rx="8" ry="4" fill="white" opacity="0.16" />
+          <ellipse cx="111" cy="76" rx="8" ry="4" fill="white" opacity="0.16" />
+        </g>
+      )}
+
+      {/* Crown — day 5+ (hidden if party hat is shown) */}
+      {accessory === "crown" && !hasPartyOutfit && (
+        <g>
+          <polygon points="70,36 76,16 82,36" fill="#FFD700" />
+          <polygon points="88,36 96,10 104,36" fill="#FFD700" />
+          <polygon points="110,36 116,16 122,36" fill="#FFD700" />
+          <rect x="66" y="36" width="60" height="16" rx="5" fill="#E8A800" />
+          <rect x="68" y="37" width="56" height="5" rx="2" fill="white" opacity="0.2" />
+          <circle cx="76"  cy="44" r="4" fill="#E84060" />
+          <circle cx="96"  cy="44" r="5" fill="#4A90E2" />
+          <circle cx="116" cy="44" r="4" fill="#E84060" />
+          <circle cx="74"  cy="42" r="1.5" fill="white" opacity="0.6" />
+          <circle cx="94"  cy="42" r="2"   fill="white" opacity="0.6" />
+          <circle cx="114" cy="42" r="1.5" fill="white" opacity="0.6" />
+        </g>
+      )}
     </>
   );
 }
@@ -298,7 +354,7 @@ function SittingDog({ bodyColor, accentColor, noseColor, mood, hasPartyOutfit, t
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function DogSVG({
   bodyColor, accentColor, noseColor,
-  mood, hasPartyOutfit = false, isBeingFed = false,
+  mood, hasPartyOutfit = false, accessory = "none", isBeingFed = false,
   size = 200, onPet, onBellyRub,
 }: DogSVGProps) {
   const pressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -349,6 +405,7 @@ export default function DogSVG({
             noseColor={noseColor}
             mood={mood}
             hasPartyOutfit={hasPartyOutfit}
+            accessory={accessory}
             tailClass={tailClass}
             isBeingFed={isBeingFed}
           />

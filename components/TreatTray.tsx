@@ -27,9 +27,9 @@ export default function TreatTray({
   disabled,
 }: TreatTrayProps) {
   return (
-    <div className="w-full px-4 pb-safe">
+    <div className="w-full px-4 pb-2">
       {/* Daily treats remaining indicator */}
-      <div className="flex items-center justify-center gap-1.5 mb-3">
+      <div className="flex items-center justify-center gap-1.5 mb-2">
         {Array.from({ length: 3 }).map((_, i) => (
           <motion.div
             key={i}
@@ -49,13 +49,13 @@ export default function TreatTray({
 
       {/* Hint */}
       {remaining > 0 && !disabled && (
-        <p className="text-center text-[11px] text-[#C8A080] font-semibold mb-2">
-          tap to select · or drag to Bondhu 🐾
+        <p className="text-center text-sm font-extrabold text-[#8B5E3C] mb-2">
+          tap a treat, then tap Bondhu 🐾
         </p>
       )}
 
       {/* Treat buttons */}
-      <div className="flex gap-3 justify-center">
+      <div className="flex gap-2 justify-center">
         {TREATS.map(({ type, emoji, label, color }) => {
           const isSelected = selected === type;
           const isDisabled = disabled || remaining <= 0;
@@ -81,7 +81,7 @@ export default function TreatTray({
               onClick={() => !isDisabled && onSelect(type)}
               className={clsx(
                 "treat-btn flex flex-col items-center justify-center",
-                "w-[66px] h-[62px] rounded-2xl border-2 shadow-sm",
+                "w-[72px] h-[56px] rounded-2xl border-2 shadow-sm",
                 "transition-all duration-150 select-none",
                 isSelected
                   ? "border-[#E8A84E] shadow-[0_0_0_3px_rgba(232,168,78,0.4)] scale-110"
