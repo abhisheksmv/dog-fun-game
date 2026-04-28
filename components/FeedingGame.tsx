@@ -14,26 +14,62 @@ import InteractionButtons from "./InteractionButtons";
 import IntroSequence from "./IntroSequence";
 import DebugPanel from "./DebugPanel";
 import {
-  loadGameState, feedDog, markWelcomeSeen, markHalfwayLetterSeen,
-  getRemaining, isFedToday, wasMissedYesterday,
-  getCurrentSeason, getTimePeriod, getDefaultMoodForTime,
+  loadGameState,
+  feedDog,
+  markWelcomeSeen,
+  markHalfwayLetterSeen,
+  getRemaining,
+  isFedToday,
+  wasMissedYesterday,
+  getCurrentSeason,
+  getTimePeriod,
+  getDefaultMoodForTime,
   GAME_CONFIG,
 } from "@/lib/gameState";
 import {
-  getTreatMessage, getIdleMessage, getMissReturnMessage,
-  getTimeGreeting, getPetMessage, getBellyMessage,
-  getPlayMessage, getDanceMessage, getNapMessage,
+  getTreatMessage,
+  getIdleMessage,
+  getMissReturnMessage,
+  getTimeGreeting,
+  getPetMessage,
+  getBellyMessage,
+  getPlayMessage,
+  getDanceMessage,
+  getNapMessage,
   getNoTreatsMessage,
 } from "@/lib/messages";
 import {
-  playEat, playPet, playBellyRub, playProgress, playReward,
-  playNap, playDance, playFetch, playPickup, playSad, playClick,
-  playBark, playExcitedBark, playWhimper,
-  isMuted, toggleMute,
+  playEat,
+  playPet,
+  playBellyRub,
+  playProgress,
+  playReward,
+  playNap,
+  playDance,
+  playFetch,
+  playPickup,
+  playSad,
+  playClick,
+  playBark,
+  playExcitedBark,
+  playWhimper,
+  isMuted,
+  toggleMute,
 } from "@/lib/sounds";
-import { GameState, TreatType, DogMood, DogAccessory, BONDHU, TimePeriod, Season } from "@/types/game";
+import {
+  GameState,
+  TreatType,
+  DogMood,
+  DogAccessory,
+  BONDHU,
+  TimePeriod,
+  Season,
+} from "@/types/game";
 
-interface FloatingEmoji { id: number; emoji: string; }
+interface FloatingEmoji {
+  id: number;
+  emoji: string;
+}
 type FetchPhase = "idle" | "going" | "returning";
 
 export default function FeedingGame() {
@@ -65,10 +101,13 @@ export default function FeedingGame() {
   const defaultMood = getDefaultMoodForTime(timePeriod);
 
   // Read initial mute state from localStorage
-  useEffect(() => { setMuted(isMuted()); }, []);
+  useEffect(() => {
+    setMuted(isMuted());
+  }, []);
 
   // Detect ?debug=1 in URL
-  const isDebug = typeof window !== "undefined" &&
+  const isDebug =
+    typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("debug") === "1";
 
   // ─── Load ────────────────────────────────────────────────────────────────
@@ -86,23 +125,32 @@ export default function FeedingGame() {
 
         const missed = wasMissedYesterday(gs);
         setMood(missed ? "sad" : defaultMood);
-        if (missed) { playSad(); setTimeout(() => playWhimper(), 500); }
+        if (missed) {
+          playSad();
+          setTimeout(() => playWhimper(), 500);
+        }
 
         showSpeech(
           missed ? getMissReturnMessage() : getTimeGreeting(timePeriod),
-          5000
+          5000,
         );
         if (gs.rewardUnlocked) setTimeout(() => setShowReward(true), 800);
 
         // Show love letter if crossed halfway but letter was never dismissed
         const halfway = Math.ceil(GAME_CONFIG.REWARD_THRESHOLD / 2);
-        if (gs.totalTreatsGiven >= halfway && !gs.hasSeenHalfwayLetter && !gs.rewardUnlocked) {
+        if (
+          gs.totalTreatsGiven >= halfway &&
+          !gs.hasSeenHalfwayLetter &&
+          !gs.rewardUnlocked
+        ) {
           setTimeout(() => setShowLoveLetter(true), 1200);
         }
 
         // Accessory announcement on new day (day 2+)
         if (!missed) {
-          const dayNum = isFedToday(gs) ? gs.totalDaysPlayed : gs.totalDaysPlayed + 1;
+          const dayNum = isFedToday(gs)
+            ? gs.totalDaysPlayed
+            : gs.totalDaysPlayed + 1;
           const ACCESSORY_MSGS: Record<number, string> = {
             2: "i got a heart collar for you!! 💗 do you like it?",
             3: "look!! bow tie!! do i look fancy? 🎀",
@@ -113,7 +161,9 @@ export default function FeedingGame() {
           if (msg && dayNum >= 2) setTimeout(() => showSpeech(msg, 4500), 5000);
         }
       })
-      .catch(() => setError("couldn't connect — check Firebase setup in .env.local"));
+      .catch(() =>
+        setError("couldn't connect — check Firebase setup in .env.local"),
+      );
   }, []);
 
   // ─── Idle message cycle ──────────────────────────────────────────────────
@@ -143,15 +193,22 @@ export default function FeedingGame() {
   function spawnEmoji(emoji: string) {
     const id = Date.now() + Math.random();
     setFloatingEmojis((p) => [...p, { id, emoji }]);
-    setTimeout(() => setFloatingEmojis((p) => p.filter((e) => e.id !== id)), 2000);
+    setTimeout(
+      () => setFloatingEmojis((p) => p.filter((e) => e.id !== id)),
+      2000,
+    );
   }
 
   // ─── Drag / drop detection ────────────────────────────────────────────────
   function isPointOverDog(point: { x: number; y: number }): boolean {
     if (!dogRef.current) return false;
     const r = dogRef.current.getBoundingClientRect();
-    return point.x >= r.left && point.x <= r.right &&
-           point.y >= r.top  && point.y <= r.bottom;
+    return (
+      point.x >= r.left &&
+      point.x <= r.right &&
+      point.y >= r.top &&
+      point.y <= r.bottom
+    );
   }
 
   function handleDragStart(treatType: TreatType) {
@@ -186,10 +243,15 @@ export default function FeedingGame() {
 
     playEat();
     setMoodTemp("eating", 1100);
-    setTimeout(() => { setMoodTemp("happy", 1800); playBark(); }, 1100);
+    setTimeout(() => {
+      setMoodTemp("happy", 1800);
+      playBark();
+    }, 1100);
     showSpeech(getTreatMessage(treat), 3200);
 
-    const treatEmoji = { bone: "🦴", meat: "🍖", fish: "🐟", cookie: "🍪" }[treat];
+    const treatEmoji = { bone: "🦴", meat: "🍖", fish: "🐟", cookie: "🍪" }[
+      treat
+    ];
     spawnEmoji(treatEmoji);
     setTimeout(() => spawnEmoji("💛"), 450);
 
@@ -200,17 +262,30 @@ export default function FeedingGame() {
 
     // Halfway love letter
     const halfway = Math.ceil(GAME_CONFIG.REWARD_THRESHOLD / 2);
-    if (newState.totalTreatsGiven >= halfway && prevTotal < halfway && !state.hasSeenHalfwayLetter) {
+    if (
+      newState.totalTreatsGiven >= halfway &&
+      prevTotal < halfway &&
+      !state.hasSeenHalfwayLetter
+    ) {
       markHalfwayLetterSeen(newState).then((ns) => setState(ns));
       setTimeout(() => setShowLoveLetter(true), 1400);
     }
 
     if (newState.rewardUnlocked && !state.rewardUnlocked) {
       setIsNewUnlock(true);
-      setTimeout(() => { playReward(); setShowReward(true); }, 1200);
+      setTimeout(() => {
+        playReward();
+        setShowReward(true);
+      }, 1200);
     }
-    if (newState.unlockedOutfits.includes("party") && !state.unlockedOutfits.includes("party")) {
-      setTimeout(() => showSpeech("i got a new hat!! 🎉 look at me!!", 4000), 2200);
+    if (
+      newState.unlockedOutfits.includes("party") &&
+      !state.unlockedOutfits.includes("party")
+    ) {
+      setTimeout(
+        () => showSpeech("i got a new hat!! 🎉 look at me!!", 4000),
+        2200,
+      );
     }
   }
 
@@ -304,7 +379,9 @@ export default function FeedingGame() {
           animate={{ rotate: 360 }}
           transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
           className="text-4xl"
-        >🐾</motion.div>
+        >
+          🐾
+        </motion.div>
         <p className="text-sm font-bold text-[#B08060]">loading Bondhu...</p>
       </div>
     );
@@ -326,16 +403,26 @@ export default function FeedingGame() {
   const fedToday = isFedToday(state);
   const hasParty = state.unlockedOutfits.includes("party");
 
-  const currentDay = fedToday ? state.totalDaysPlayed : state.totalDaysPlayed + 1;
+  const currentDay = fedToday
+    ? state.totalDaysPlayed
+    : state.totalDaysPlayed + 1;
   const accessory: DogAccessory =
-    currentDay >= 5 ? "crown" :
-    currentDay === 4 ? "sunglasses" :
-    currentDay === 3 ? "bow-tie" :
-    currentDay === 2 ? "heart-collar" : "none";
+    currentDay >= 5
+      ? "crown"
+      : currentDay === 4
+        ? "sunglasses"
+        : currentDay === 3
+          ? "bow-tie"
+          : currentDay === 2
+            ? "heart-collar"
+            : "none";
 
   const fetchX =
-    fetchPhase === "going"      ? "150%"  :
-    fetchPhase === "returning"  ? "-40%"  : "0%";
+    fetchPhase === "going"
+      ? "150%"
+      : fetchPhase === "returning"
+        ? "-40%"
+        : "0%";
   const fetchOpacity = fetchPhase === "going" ? 0 : 1;
 
   return (
@@ -344,7 +431,7 @@ export default function FeedingGame() {
         {showIntro && <IntroSequence onComplete={handleIntroComplete} />}
       </AnimatePresence>
 
-      <div className="relative h-screen w-full overflow-hidden flex flex-col">
+      <div className="relative h-[100dvh] w-full overflow-hidden flex flex-col">
         <SeasonalBackground season={season} time={timePeriod} />
 
         {/* Floating emojis */}
@@ -366,7 +453,8 @@ export default function FeedingGame() {
         {/* ── Header ───────────────────────────────────────────────── */}
         <div className="relative z-10 pt-safe">
           <div className="flex items-center justify-between px-4 pt-3 pb-0">
-            <div className="w-8" />{/* spacer */}
+            <div className="w-8" />
+            {/* spacer */}
             <h1 className="text-sm font-extrabold text-[#5C3D1E] tracking-tight">
               🐾 Bondhu&apos;s Happy Place
             </h1>
@@ -405,9 +493,11 @@ export default function FeedingGame() {
                 scale: dragOverDog ? 1.06 : 1,
               }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
-              className={dragOverDog
-                ? "rounded-full ring-4 ring-[#E8A84E] ring-offset-2"
-                : ""}
+              className={
+                dragOverDog
+                  ? "rounded-full ring-4 ring-[#E8A84E] ring-offset-2"
+                  : ""
+              }
             >
               <DogSVG
                 bodyColor={BONDHU.bodyColor}
@@ -427,13 +517,15 @@ export default function FeedingGame() {
             <motion.p
               animate={{ opacity: selectedTreat || dragOverDog ? 1 : 0.5 }}
               className="text-xs font-bold mt-1"
-              style={{ color: selectedTreat || dragOverDog ? "#E8906A" : "#C8A080" }}
+              style={{
+                color: selectedTreat || dragOverDog ? "#E8906A" : "#C8A080",
+              }}
             >
               {dragOverDog
                 ? "drop it!! 🐾"
                 : selectedTreat
-                ? "↑ tap Bondhu to feed! 🐾"
-                : "tap me 🐾 · hold for belly rub"}
+                  ? "↑ tap Bondhu to feed! 🐾"
+                  : "tap me 🐾 · hold for belly rub"}
             </motion.p>
           </div>
         </div>
@@ -464,7 +556,10 @@ export default function FeedingGame() {
 
         <RewardModal
           visible={showReward}
-          onClose={() => { setShowReward(false); setIsNewUnlock(false); }}
+          onClose={() => {
+            setShowReward(false);
+            setIsNewUnlock(false);
+          }}
           isNewUnlock={isNewUnlock}
         />
         <LoveLetterModal
@@ -477,13 +572,18 @@ export default function FeedingGame() {
       {isDebug && state && (
         <DebugPanel
           state={state}
-          onStateChange={(ns) => { setState(ns); }}
+          onStateChange={(ns) => {
+            setState(ns);
+          }}
           timeOverride={timeOverride}
           seasonOverride={seasonOverride}
           onTimeOverride={setTimeOverride}
           onSeasonOverride={setSeasonOverride}
           onShowIntro={() => setShowIntro(true)}
-          onShowReward={() => { setIsNewUnlock(false); setShowReward(true); }}
+          onShowReward={() => {
+            setIsNewUnlock(false);
+            setShowReward(true);
+          }}
           onShowLoveLetter={() => setShowLoveLetter(true)}
         />
       )}
